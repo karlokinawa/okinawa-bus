@@ -9,8 +9,22 @@ const Places=(()=>{
  ];
  const normalize=s=>String(s||"").normalize("NFKC").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[\s‐‑–—-]/g,"").toLowerCase();
  const known=s=>{const n=normalize(s);const p=catalog.find(p=>[p.jp,p.kana,p.romaji,...p.aliases].some(x=>normalize(x)===n));return p?{text:p.jp,coord:[...p.coord],kind:"poi",jp:p.jp,kana:p.kana,romaji:p.romaji,detail:p.detail}:null};
+ // Parse pasted coordinate pairs locally. Distinguish malformed coordinates from place names.
+ function parseGPS(raw){
+  const value=String(raw??"").normalize("NFKC").replace(/−/g,"-").trim();
+  const prefix=/^(?:📍\uFE0F?\s*)?GPS\s*:?\s*/i;
+  const marked=prefix.test(value)||/^📍/u.test(value);
+  const body=value.replace(prefix,"").replace(/^📍\uFE0F?\s*/u,"").trim();
+  const looks=marked||/^[-+]?\d+(?:\.\d+)?\s*[,、;]\s*[-+]?/u.test(body);
+  if(!looks)return null;
+  const m=body.match(/^([-+]?(?:\d+(?:\.\d*)?|\.\d+))\s*[,、;]\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+))$/u);
+  if(!m)return {coord:null};
+  const coord=[Number(m[1]),Number(m[2])];
+  return {coord:coord.every(Number.isFinite)&&Math.abs(coord[0])<=90&&Math.abs(coord[1])<=180?coord:null};
+ }
+ const formatGPS=coord=>coord.map(n=>String(+n.toFixed(7))).join(", ");
  // Address-like strings should stay in the local address lookup / explicit Maps fallback.
- const addressLike=s=>/[市町村].*\d|〒|\d{3}-\d{4}|丁目|番地|\d\s*[-－]\s*\d|^\s*\d+\s|\b(?:street|road|avenue|apartment|apt\.?|zip)\b/i.test(String(s).normalize("NFKC"));
+ const addressLike=s=>!!parseGPS(s)||/[市町村].*\d|〒|\d{3}-\d{4}|丁目|番地|\d\s*[-－]\s*\d|^\s*\d+\s|\b(?:street|road|avenue|apartment|apt\.?|zip)\b/i.test(String(s).normalize("NFKC"));
  const bounds=[127.4,26,128.4,26.95];
  const memo=new Map();let queue=Promise.resolve(),last=0;
  const clean=s=>typeof s==="string"?s.trim().slice(0,180):"";
@@ -25,7 +39,7 @@ const Places=(()=>{
    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),10000);last=Date.now();try{const res=await fetch(u.href,{signal:ctl.signal,credentials:"omit",referrerPolicy:"no-referrer"});if(!res.ok)throw Error("Place search unavailable");return unpack(await res.json())}finally{clearTimeout(timer)}});
   queue=task.catch(()=>{});memo.set(k,task);task.catch(()=>memo.delete(k));if(memo.size>35)memo.delete(memo.keys().next().value);return task;
  }
- return {catalog,known,lookup,addressLike,unpack};
+ return {catalog,known,lookup,addressLike,unpack,parseGPS,formatGPS};
 })();
 if(typeof module!=="undefined")module.exports=Places;
 if(typeof window!=="undefined")window.Places=Places;

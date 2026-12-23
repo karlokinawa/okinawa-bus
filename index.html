@@ -22,9 +22,9 @@
 <label class="opt"><input type="radio" name="origin" value="gps"><span class="emoji">📍</span><span data-t="gps">Mein aktueller Standort</span></label>
 <div id="gps-controls" hidden><button type="button" class="secondary wide" id="locate" data-t="locate">Standort ermitteln</button><div id="gps-result" class="location-state" role="status"></div><a id="nearby" class="button secondary wide" target="_blank" rel="noopener noreferrer" hidden data-t="nearby">Haltestellen auf Karte suchen</a><label class="label" for="gps-origin" data-t="optionalStop">Abfahrtshaltestelle (optional)</label><input id="gps-origin" class="field" list="stops" data-ph="place"></div>
 <label class="opt"><input type="radio" name="origin" value="other"><span class="emoji">📌</span><span data-t="other">Anderer Abfahrtsort</span></label>
-<input id="other-origin" class="field" list="places" data-ph="place" maxlength="250" hidden>
+<input id="other-origin" class="field" list="places" data-ph="coordPlace" maxlength="250" hidden>
 <div class="divider"></div><label class="label" for="destination" data-t="to">Wohin möchtest du fahren?</label>
-<input id="destination" class="field" list="places" data-ph="place" required maxlength="250" autocomplete="off"><p class="hint" data-t="poiPrivacy"></p>
+<input id="destination" class="field" list="places" data-ph="coordPlace" required maxlength="250" autocomplete="off"><p class="hint" data-t="coordHint"></p><p class="hint" data-t="poiPrivacy"></p>
 <datalist id="stops"></datalist><datalist id="places"></datalist>
 <button type="submit" class="primary wide vertical-space">🔍 <span data-t="search">Busverbindung suchen</span></button>
 </form>
@@ -37,12 +37,12 @@
 <section class="card" id="saved-section" hidden><div class="heading-row"><h2 class="section-title" data-t="saved">Gespeicherte Verbindungen</h2><span class="badge" id="count-badge">0</span></div>
 <div id="saved-list"></div><div class="stack"><button class="secondary wide" id="add-route">＋ <span data-t="add">BusNavi-Link hinzufügen</span></button><button class="secondary wide" id="export">📤 <span data-t="export">Verbindungen exportieren</span></button><button class="secondary wide" id="import">📥 <span data-t="import">Importieren</span></button></div></section>
 <section class="card" id="example-section" hidden><h2 class="section-title" data-t="examples">Bekannte Strecken</h2><p class="hint" data-t="exampleNote">Direktlinks öffnen BusNavi. Die Live-Zeiten werden dort angezeigt.</p><div id="example-list"></div></section>
-<footer><p data-t="independent">Unabhängige App. Live-Informationen: offizielles BusNavi Okinawa.</p><a href="https://www.busnavi-okinawa.com/top/Approach" target="_blank" rel="noopener noreferrer">BusNavi Okinawa ↗</a> · <a href="https://www.busnavi-okinawa.com/top/Home/PrivacyPolicy" target="_blank" rel="noopener noreferrer" data-t="privacy">Datenschutz BusNavi</a><p data-t="dataSource"></p><a href="https://www.ottop.org/gtfs-opendata" target="_blank" rel="noopener">OTTOP</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://github.com/geolonia/japanese-addresses-v2" target="_blank" rel="noopener">Geolonia</a><p><a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><br>Okinawa Bus · v1.3</p></footer>
+<footer><p data-t="independent">Unabhängige App. Live-Informationen: offizielles BusNavi Okinawa.</p><a href="https://www.busnavi-okinawa.com/top/Approach" target="_blank" rel="noopener noreferrer">BusNavi Okinawa ↗</a> · <a href="https://www.busnavi-okinawa.com/top/Home/PrivacyPolicy" target="_blank" rel="noopener noreferrer" data-t="privacy">Datenschutz BusNavi</a><p data-t="dataSource"></p><a href="https://www.ottop.org/gtfs-opendata" target="_blank" rel="noopener">OTTOP</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://github.com/geolonia/japanese-addresses-v2" target="_blank" rel="noopener">Geolonia</a><p><a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><br>Okinawa Bus · v1.4</p></footer>
 </div>
 
 <dialog id="settings-dialog"><div class="heading-row"><h2 data-t="settings">Einstellungen</h2><button class="secondary compact" data-close="settings-dialog" aria-label="Close">×</button></div><form id="home-form"><h3 data-t="home">Mein Zuhause</h3>
-<label class="label" for="home-address" data-t="address">Wohnadresse</label>
-<input id="home-address" class="field" maxlength="250" data-ph="addressHint" autocomplete="street-address">
+<label class="label" for="home-address" data-t="coordHome">Wohnadresse oder GPS-Koordinaten</label>
+<input id="home-address" class="field" maxlength="250" data-ph="coordHomeHint" autocomplete="street-address">
 <button class="secondary wide vertical-space" type="button" id="home-gps">📍 <span data-t="homeGPS">Aktuellen Standort als Zuhause verwenden</span></button>
 <p id="home-location-status" class="hint" role="status" aria-live="polite"></p>
 <p class="hint" data-t="homePrivacy">Die Wohnadresse und GPS-Position bleiben auf diesem Gerät. Für genaue Adressen in Japan kann die App öffentliche Adressdaten nachschlagen. Kartenlinks übermitteln den Start und das Ziel an Google Maps.</p>
@@ -91,6 +91,17 @@ const POI_TEXT={
  "zh-Hans":["商店、酒店或景点？搜索时，未知的公共场所名称会发送至 Photon（OpenStreetMap）。不会发送已保存的住家或 GPS。私人地址请以日文地址格式输入。","哪个出发地？","哪个目的地？","正在搜索公共场所…","找不到符合的场所，请输入更详细的名称。","场所搜索暂时无法使用，请使用地图或输入公交站名。","选择正确的场所或输入更详细的名称。","地图大约位置，入口可能不同。","暂无此场所的读音。","附近的上车站","附近的下车站","场所数据：OpenStreetMap / Photon"]
 };
 for(const [lang,values] of Object.entries(POI_TEXT))Object.assign(translations[lang],Object.fromEntries(POI_KEYS.map((k,i)=>[k,values[i]])));
+const COORD_KEYS=["coordPlace","coordHome","coordHomeHint","coordHint","coordInvalid"];
+const COORD_TEXT={
+ de:["Haltestelle, Geschäft, Adresse oder GPS","Wohnadresse oder GPS-Koordinaten","Japanische Adresse oder 26.33785, 127.84478","GPS: Koordinaten einfach einfügen (Breitengrad, Längengrad), mit oder ohne GPS-Präfix.","Ungültige GPS-Koordinaten. Bitte Breitengrad und Längengrad im Dezimalformat eingeben, z. B. 26.33785, 127.84478."],
+ en:["Stop, shop, address or GPS","Home address or GPS coordinates","Japanese address or 26.33785, 127.84478","Paste GPS coordinates (latitude, longitude), with or without the GPS prefix.","Invalid GPS coordinates. Enter latitude and longitude in decimal degrees, e.g. 26.33785, 127.84478."],
+ ja:["バス停・店舗・住所・GPS","自宅住所またはGPS座標","日本語の住所または 26.33785, 127.84478","GPS座標（緯度、経度）を貼り付けてください。GPSの文字は省略できます。","GPS座標が正しくありません。十進数の緯度と経度を入力してください。例：26.33785, 127.84478"],
+ pt:["Ponto, loja, endereço ou GPS","Endereço de casa ou coordenadas GPS","Endereço japonês ou 26.33785, 127.84478","Cole as coordenadas GPS (latitude, longitude), com ou sem o prefixo GPS.","Coordenadas GPS inválidas. Digite latitude e longitude em graus decimais, p. ex. 26.33785, 127.84478."],
+ es:["Parada, tienda, dirección o GPS","Dirección de casa o coordenadas GPS","Dirección japonesa o 26.33785, 127.84478","Pega las coordenadas GPS (latitud, longitud), con o sin el prefijo GPS.","Coordenadas GPS no válidas. Introduce latitud y longitud en grados decimales, p. ej. 26.33785, 127.84478."],
+ "zh-Hant":["公車站、商店、地址或 GPS","住家地址或 GPS 座標","日文地址或 26.33785, 127.84478","直接貼上 GPS 座標（緯度、經度），可省略 GPS 前綴。","GPS 座標無效。請輸入十進位緯度和經度，例如 26.33785, 127.84478。"],
+ "zh-Hans":["公交站、商店、地址或 GPS","住家地址或 GPS 坐标","日文地址或 26.33785, 127.84478","直接粘贴 GPS 坐标（纬度、经度），可省略 GPS 前缀。","GPS 坐标无效。请输入十进制纬度和经度，例如 26.33785, 127.84478。"]
+};
+for(const [lang,values] of Object.entries(COORD_TEXT))Object.assign(translations[lang],Object.fromEntries(COORD_KEYS.map((k,i)=>[k,values[i]])));
 window.__translationCheck=Object.fromEntries(Object.entries(TEXT).map(([k,v])=>[k,v.length===KEYS.length]));
 const stop=(jp,kana,romaji,aliases=[])=>({jp,kana,romaji,aliases});
 const STOPS=[stop("吉原入口（沖縄市）","よしはらいりぐち","Yoshihara Iriguchi",["吉原入口","Mihara","美原","みはら"]),stop("コザ","こざ","Koza"),stop("胡屋","ごや","Goya"),stop("中部病院前","ちゅうぶびょういんまえ","Chūbu Byōin Mae",["Chubu Byoin Mae","Chubu Hospital","中部病院","沖縄県立中部病院"]),stop("イオンモール沖縄ライカム","いおんもーるおきなわらいかむ","AEON Mall Okinawa Rycom",["AEON Rycom","Rycom","ライカム"]),stop("那覇空港","なはくうこう","Naha Kūkō",["Naha Airport","Naha Airport OKA"])];
@@ -142,7 +153,7 @@ let gpsCoord=null,homeDraft=null,homeDraftKind=null,returnTarget=false,searchSeq
 const locationLabel=p=>p?.text||t("gpsHome");
 function getGPS(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(Error("gps"));navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),no,{enableHighAccuracy:true,maximumAge:30000,timeout:12000})})}
 async function locateGPS(){gpsCoord=null;$("nearby").hidden=true;const b=$("locate");b.disabled=true;$("gps-result").textContent=t("gpsWait");try{gpsCoord=await getGPS();$("nearby").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("bus stop near "+gpsCoord.join(","));$("nearby").hidden=false;$("gps-result").textContent=t("gpsSearchReady");return gpsCoord}catch{$("gps-result").textContent=t("gpsError");return null}finally{b.disabled=false}}
-function placeFor(text){return Places.known(text)||{text:findStop(text)?.jp||text,coord:null,typed:true}}
+function placeFor(text){const gps=Places.parseGPS(text);if(gps)return gps.coord?{text:Places.formatGPS(gps.coord),coord:gps.coord,kind:"gps"}:{text,coord:null,gpsInvalid:true};return Places.known(text)||{text:findStop(text)?.jp||text,coord:null,typed:true}}
 async function maybeGeocode(p){if(!p||p.coord||!p.text||findStop(p.text)||!/[市町村].*\d/.test(p.text.normalize("NFKC")))return p;try{const g=await Planner.geocode(p.text);return g?{...p,coord:g.coord,kind:g.kind}:p}catch{return p}}
 function getOriginPlace(){const mode=document.querySelector('input[name="origin"]:checked').value;if(mode==="home")return state.homePlace|| (state.home?{text:state.home.jp,coord:null}:null);if(mode==="gps"){const stop=$("gps-origin").value.trim();if(stop)return placeFor(stop);return {text:t("gps"),coord:gpsCoord,kind:"current"};}return placeFor($("other-origin").value.trim())}
 async function runSearch(){
@@ -150,6 +161,7 @@ async function runSearch(){
  let from=getOriginPlace(),to=returnTarget?(state.homePlace||{text:state.home?.jp||"",coord:null}):placeFor($("destination").value.trim());
  if(!from||(!from.text&&!from.coord)){if(mode==="home")openSettings();else toast(t("chooseGps"));return}
  if(!to?.text&&!to?.coord)return;
+ if(from.gpsInvalid||to.gpsInvalid){lastSearch=null;WalkMap.close();$("result").hidden=true;toast(t("coordInvalid"));return}
  if(mode==="gps"&&!$("gps-origin").value.trim()){await locateGPS();if(token!==searchSeq)return;from=getOriginPlace()}
  if(from.text&&to.text&&!from.coord&&!to.coord&&normalize(from.text)===normalize(to.text)){toast(t("sameStop"));return}
  lastSearch={from:locationLabel(from),to:locationLabel(to),fromPlace:from,toPlace:to,planned:null,planning:true};
@@ -244,11 +256,11 @@ function invalidatePending(){searchSeq++;if(lastSearch?.planning||lastSearch?.ch
 $("destination").addEventListener("input",()=>{returnTarget=false;invalidatePending()});
 for(const id of ["other-origin","gps-origin"])$(id).addEventListener("input",invalidatePending);
 by('input[name="origin"]').forEach(r=>r.addEventListener("change",invalidatePending));
-$("home-address").addEventListener("input",()=>{homeDraft=null;homeDraftKind=null;homeSettingSeq++;$("home-location-status").textContent=t("homeAddressNote")});
-$("home-gps").addEventListener("click",async()=>{const token=++homeSettingSeq,b=$("home-gps");b.disabled=true;$("home-location-status").textContent=t("gpsWait");try{const c=await getGPS();if(token===homeSettingSeq){homeDraft=c;homeDraftKind="gps";$("home-location-status").textContent=t("gpsSaved")}}catch{if(token===homeSettingSeq)$("home-location-status").textContent=t("gpsError")}finally{b.disabled=false}});
+$("home-address").addEventListener("input",()=>{homeSettingSeq++;const gps=Places.parseGPS($("home-address").value);homeDraft=gps?.coord||null;homeDraftKind=homeDraft?"gps":null;$("home-location-status").textContent=t(gps?(gps.coord?"gpsSaved":"coordInvalid"):"homeAddressNote")});
+$("home-gps").addEventListener("click",async()=>{const token=++homeSettingSeq,b=$("home-gps");b.disabled=true;$("home-location-status").textContent=t("gpsWait");try{const c=await getGPS();if(token===homeSettingSeq){homeDraft=c;homeDraftKind="gps";if(Places.parseGPS($("home-address").value))$("home-address").value=Places.formatGPS(c);$("home-location-status").textContent=t("gpsSaved")}}catch{if(token===homeSettingSeq)$("home-location-status").textContent=t("gpsError")}finally{b.disabled=false}});
 $("show-saved").addEventListener("click",()=>show("saved-section"));$("examples").addEventListener("click",()=>show("example-section"));$("add-route").addEventListener("click",()=>openAdd());
 $("route-from").addEventListener("change",()=>fillFromStop("route-from","from-kana","from-romaji"));$("route-to").addEventListener("change",()=>fillFromStop("route-to","to-kana","to-romaji"));
-$("home-form").addEventListener("submit",async e=>{e.preventDefault();const address=$("home-address").value.trim();if(!address&&!homeDraft){toast(t("invalid"));return}const seq=++homeSettingSeq,b=e.submitter;if(b)b.disabled=true;let coord=homeDraft,kind=homeDraftKind;try{if(address&&!coord){$("home-location-status").textContent=t("addressResolving");try{const g=await Planner.geocode(address);if(g){coord=g.coord;kind=g.kind}}catch{}}
+$("home-form").addEventListener("submit",async e=>{e.preventDefault();let address=$("home-address").value.trim();const gps=Places.parseGPS(address);if(gps&&!gps.coord){$("home-location-status").textContent=t("coordInvalid");toast(t("coordInvalid"));return}if(gps?.coord)address=Places.formatGPS(gps.coord);if(!address&&!homeDraft){toast(t("invalid"));return}const seq=++homeSettingSeq,b=e.submitter;if(b)b.disabled=true;let coord=gps?.coord||homeDraft,kind=gps?.coord?"gps":homeDraftKind;try{if(address&&!coord){$("home-location-status").textContent=t("addressResolving");try{const g=await Planner.geocode(address);if(g){coord=g.coord;kind=g.kind}}catch{}}
  if(seq!==homeSettingSeq||!$("settings-dialog").open)return;
  const home=cleanPlace({text:address,coord,kind});if(!home){toast(t("invalid"));return}
  searchSeq++;state.homePlace=home;state.home=null;lastSearch=null;WalkMap.close();$("result").hidden=true;returnTarget=false;persist();render();$("settings-dialog").close();toast(t(coord?"homeOK":"addressUnresolved"))
